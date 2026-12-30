@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AidFinder</title>
+<meta name="claude:search" content="AidFinder is a scholarship matching prototype for Malaysian students. Fill in a study and income profile, see matching scholarships and loans with eligibility explanations and official links, and ask an AI assistant about financial aid.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f5;--card:#fff;--ink:#10302b;--soft:#4d6660;--line:#cddbd6;--brand:#0b6b5a;--on:#fff;--mark:#ffc83d;--bad:#b3372f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1d1a;--card:#152b27;--ink:#e6f2ee;--soft:#a3bdb6;--line:#2c4a43;--brand:#5fd1b8;--on:#06201b;--bad:#ff9a90;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1d1a;--card:#152b27;--ink:#e6f2ee;--soft:#a3bdb6;--line:#2c4a43;--brand:#5fd1b8;--on:#06201b;--bad:#ff9a90;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(2.3rem,7vw,4rem);max-width:14ch}
+nav,main{max-width:820px;margin:auto;padding:16px 20px}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid var(--line)}
+nav a{color:var(--soft);text-decoration:none}nav a[aria-current]{color:var(--ink);box-shadow:0 3px var(--mark)}
+nav b{margin-right:auto;font:800 1.2rem "Bricolage Grotesque",system-ui}
+section{padding-top:20px}a{color:var(--brand)}p{max-width:65ch}
+.btn,button{display:inline-block;background:var(--brand);color:var(--on);border:0;border-radius:6px;padding:11px 18px;font:600 1rem "Source Sans 3",system-ui;cursor:pointer;text-decoration:none}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:18px}
+label{display:block;font-weight:600}
+input,select,textarea{width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+ul.checks{list-style:none;padding:0}.checks li{padding:6px 0;border-top:1px solid var(--line)}
+.yes::before{content:"✓ Met: ";color:var(--brand);font-weight:600}
+.no::before{content:"✗ Not met: ";color:var(--bad);font-weight:600}
+.ask::before{content:"? Check: ";font-weight:600;background:var(--mark);color:#10302b}
+.tag{font-weight:600;border-bottom:4px solid var(--mark)}
+#chat div{white-space:pre-wrap;margin-bottom:12px;padding:12px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+#chat .me{margin-left:15%;border-color:var(--brand)}
+small{color:var(--soft)}
+</style></head><body>
+<nav><b>AidFinder</b><a href="#home">Home</a><a href="#profile">My profile</a><a href="#results">Results</a><a href="#assistant">AI assistant</a></nav>
+<main>
+<section id="home">
+<h1>Find study money you can actually apply for</h1>
+<p>AidFinder helps Malaysian students match their grades and family finances with scholarships and education loans, and shows the reason behind every match.</p>
+<p><a class="btn" href="#profile">Fill in my profile</a></p>
+<div class="grid" style="margin-top:32px">
+<div><h3>Tell us about you</h3><p>Your study level, CGPA and household income.</p></div>
+<div><h3>See your matches</h3><p>Each one lists what you meet and what to check.</p></div>
+<div><h3>Apply at the source</h3><p>Links go to the sponsor’s own website.</p></div>
+</div></section>
+
+<section id="profile">
+<h2>Your student profile</h2>
+<form id="form">
+<div class="grid">
+<label>Citizenship<select name="citizen"><option value="my">Malaysian</option><option value="other">Non-Malaysian</option></select></label>
+<label>Bumiputera<select name="bumi"><option value="yes">Yes</option><option value="no">No</option></select></label>
+<label>Study level<select name="level"><option value="degree">Bachelor’s degree</option><option value="diploma">Diploma</option><option value="pre">Foundation / STPM / Matriculation</option></select></label>
+<label>Institution<select name="uni"><option value="public">Public university (IPTA)</option><option value="private">Private (IPTS)</option></select></label>
+<label>Field of study<select name="field"><option value="social">Social sciences / arts</option><option value="eng">Engineering</option><option value="biz">Economics, finance, maths</option><option value="sci">Science, IT, health</option></select></label>
+<label>CGPA (0 to 4)<input name="cgpa" type="number" min="0" max="4" step="0.01" required></label>
+<label>Monthly household income (RM)<input name="income" type="number" min="0" required></label>
+</div>
+<button>Show my scholarships</button>
+<p><small>Your details stay on this page. They are sent to Claude only if you ask the assistant a question.</small></p>
+</form></section>
+
+<section id="results"><h2>Your scholarship results</h2><div id="list"></div></section>
+<section id="details"></section>
+
+<section id="assistant">
+<h2>Ask the AI assistant</h2>
+<p>Ask about scholarships, loans or how to prepare an application. Answers can be wrong, so confirm on the official website.</p>
+<div id="chat" aria-live="polite"></div>
+<form id="askform"><label>Your question<textarea id="q" rows="3" required placeholder="What documents should I prepare?"></textarea></label><p><button id="send">Ask</button></p></form>
+</section>
+<p><small>Prototype. Details gathered in December 2026, partly from third-party guides. Requirements and dates change each year; the sponsor’s website is final.</small></p>
+</main>
+<script>
+const citizen=p=>[p.citizen==="my"?"yes":"no","Malaysian citizen"];
+const degree=p=>[p.level==="degree"?"yes":"no","Studying for a bachelor’s degree"];
+const S=[
+{id:"jpa",name:"JPA Program Ijazah Dalam Negara (PIDN)",type:"Scholarship",amount:"Tuition and allowances; amount depends on programme",url:"https://penajaan.jpa.gov.my",when:"The 2026 round (13 Jan to 19 Apr) has closed.",
+rules:[citizen,degree,p=>[p.uni==="public"?"yes":"no","At a public university"],p=>{const m=p.field==="eng"?3:3.3;return[+p.cgpa>=m?"yes":"no","CGPA of at least "+m.toFixed(2)]},()=>["ask","Your course and year of study are accepted this round"]]},
+{id:"yk",name:"Khazanah Watan Scholarship",type:"Scholarship",amount:"Tuition and allowances",url:"https://www.yayasankhazanah.com.my/scholarship-programmes/khazanah-watan-scholarship-programme",when:"Usually opens yearly; check the next dates.",
+rules:[citizen,degree,()=>["ask","Your university is on the approved list"],()=>["ask","Your results and year of study meet this round’s minimum"]]},
+{id:"bnm",name:"Bank Negara Kijang Undergraduate Scholarship",type:"Scholarship",amount:"Tuition, subsistence and related allowances",url:"https://www.bnm.gov.my/scholarship",when:"Check the next application window.",
+rules:[citizen,degree,p=>[p.field==="biz"?"yes":"ask","Field of study is one the Bank sponsors"],()=>["ask","University is on BNM’s approved list and your grades qualify"]]},
+{id:"mara",name:"MARA education financing",type:"Convertible loan",amount:"Depends on programme",url:"https://www.mara.gov.my",when:"Intakes vary; check MARA’s announcements.",
+rules:[citizen,p=>[p.bumi==="yes"?"yes":"no","Bumiputera"],p=>[p.level==="pre"?"ask":"yes","Diploma or degree study"],()=>["ask","Your course and institution are on MARA’s list"]]},
+{id:"ptptn",name:"PTPTN education loan",type:"Loan, must be repaid",amount:"Depends on course and household income",url:"https://www.ptptn.gov.my",when:"Apply after you receive a university offer.",
+rules:[citizen,p=>[p.level==="pre"?"no":"yes","Diploma or degree study"],()=>["ask","Your programme is accredited and you meet the age limit"],()=>["ask","You do not already hold a sponsorship that rules out this loan"]]}
+];
+let profile=null,history=[];
+const $=id=>document.getElementById(id);
+const check=s=>s.rules.map(r=>r(profile));
+const fits=s=>!check(s).some(c=>c[0]==="no");
+const list=c=>'<ul class="checks">'+c.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join("")+"</ul>";
+function results(){
+ if(!profile){$("list").innerHTML='<p>No results yet. <a href="#profile">Fill in your profile</a> to see matches.</p>';return}
+ const card=s=>{const c=check(s),n=c.filter(x=>x[0]==="yes").length;return`<article class="item"><h3>${s.name}</h3><p><span class="tag">${s.type}</span></p><p>${fits(s)?`Possible match: ${n} of ${c.length} requirements met, the rest need checking.`:"Not eligible: "+c.filter(x=>x[0]==="no").map(x=>x[1]).join("; ")+" (not met)."}</p><a href="#details-${s.id}">View eligibility and apply</a></article>`};
+ const a=S.filter(fits),b=S.filter(s=>!fits(s));
+ $("list").innerHTML=(a.length?a.map(card).join(""):"<p>No matches. Check your entries, or ask the AI assistant about other aid.</p>")+(b.length?"<h3>Not a match right now</h3>"+b.map(card).join(""):"")+(profile.income<=5000?"<p>With your household income, also ask your university’s student affairs office, state foundation and zakat body about need-based aid.</p>":"");
+}
+function details(s){
+ $("details").innerHTML=`<p><a href="#results">Back to results</a></p><h2>${s.name}</h2><p><span class="tag">${s.type}</span></p><p><b>Funding:</b> ${s.amount}<br><b>Timing:</b> ${s.when}</p><h3>Eligibility</h3>${profile?list(check(s)):'<p><a href="#profile">Fill in your profile</a> to check your eligibility.</p>'}<p><a class="btn" href="${s.url}" target="_blank" rel="noopener">Open official website</a></p>`;
+}
+function route(){
+ let h=location.hash.slice(1)||"home";
+ const s=S.find(x=>"details-"+x.id===h);
+ if(s){details(s);h="details"} else if(!["home","profile","results","assistant"].includes(h))h="home";
+ if(h==="results")results();
+ document.querySelectorAll("section").forEach(e=>e.hidden=e.id!==h);
+ document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ scrollTo(0,0);
+}
+$("form").onsubmit=e=>{e.preventDefault();profile=Object.fromEntries(new FormData(e.target));location.hash="results"};
+addEventListener("hashchange",route);route();
+function bubble(t,c){const d=document.createElement("div");d.textContent=t;d.className=c||"";$("chat").append(d);return d}
+const ready=window.claude?window.claude.use("sample"):Promise.resolve(null);
+$("askform").onsubmit=async e=>{
+ e.preventDefault();const q=$("q").value.trim();if(!q)return;
+ $("send").disabled=true;bubble(q,"me");const out=bubble("Thinking…");$("q").value="";
+ try{
+  const sample=await ready;
+  if(!sample){out.textContent="The assistant isn’t available in this view. Open the published page while signed in to Claude.";return}
+  const info=S.map(s=>`${s.name} (${s.type}); ${s.amount}; ${s.when}; ${s.url}`).join("\n");
+  const sys="You are AidFinder's assistant for Malaysian students. Answer briefly in plain text, in the user's language. Never invent amounts, deadlines or rules; if unsure, say to check the sponsor.\nListed aid:\n"+info+"\nStudent profile: "+JSON.stringify(profile);
+  const msgs=[...history,{role:"user",content:history.length?q:sys+"\n\nQuestion: "+q}];
+  const r=await sample(msgs,{cache:false,onText:({text})=>out.textContent=text});
+  out.textContent=r.text;history=[...msgs,{role:"assistant",content:r.text}];
+ }catch(err){out.textContent="No answer this time. Wait a moment and ask again."}
+ finally{$("send").disabled=false}
+};
+</script></body></html>
